@@ -31,7 +31,7 @@ Both team members worked together on these parts:
 * **Backend:**
   * Integrate the external `A-Maze-ing` package to generate mazes.
   * Implement player logic (movement in corridors, collisions, eating pacgums) and ghost logic (AI, chasing, running away, respawning).
-  * Implement the Cheat mode (invincibility, extra lives, level skip).
+  * Implement the Cheat mode (invincibility, level skip).
   * Build the Game State Machine
 * **Frontend:**
   * Render the maze and its elements (corridors, pacgums, and super-pacgums in the corners).

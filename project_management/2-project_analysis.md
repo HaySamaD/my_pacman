@@ -3,7 +3,7 @@
 ## 1. Object-Oriented Programming (OOP)
 * We used Object-Oriented Programming (OOP) in this project.
 * OOP makes our code more readable and scalable.
-* We divided the code into clear classes (like Player, Ghost, GameState, and MazeGenerator) to organize everything easily.
+* We divided the code into clear classes (like Player, Ghost, GameState, and MazeBoard) to organize everything easily.
 
 ## 2. External Package Integration
 - **Wrapper Class (`MazeBoard`):** We imported `MazeGenerator` from the `mazegenerator` package and wrapped it inside our `MazeBoard` class. This keeps the external library separate from the player, ghosts, and renderer logic.

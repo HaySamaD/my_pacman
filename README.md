@@ -14,7 +14,6 @@ This project is a Python recreation of the classic arcade game **Pac-Man** using
 * Pygame library
 * Pydantic library
 * Pyinstaller library
-* pillow library
 
 ### Installation & Execution
 

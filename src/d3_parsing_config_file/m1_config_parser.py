@@ -33,6 +33,8 @@ class Parser:
         Args:
             config_path (str): Path to the configuration JSON file.
         """
+        # ----------------------- init params -----------------------
+        self.config_path: str = config_path
         # -----------------------------------------------------------
         self.config_txt: str = Helper().read_config_file(config_path)
         self.net_txt: str = self.skip_comments()
@@ -80,6 +82,17 @@ class Parser:
                 f"{Color().WHITE}"
                  )
             conf_dic = DEFAULT_CONFIG
+        if (
+                conf_dic.get("highscore_filename", None)
+                == self.config_path.split("/")[-1]
+           ):
+            print(
+                f"{Color().YELLOW}\n❌ highscore_filename: the file proposed"
+                f" is the same of the config file name\n"
+                f"{Color().GREEN}switching to default config data:"
+                f"{Color().WHITE} highscore_filename --> 'higherscores.json'"
+                 )
+            conf_dic['highscore_filename'] = 'higherscores.json'
         # ------------------------------------------------------------------
         return conf_dic
 

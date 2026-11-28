@@ -1,81 +1,44 @@
-"""
-    Provides file reading methodes including:
-    - read the cinfig file
-    - read the highscores file
-"""
+"""Provides safe UTF-8 reading of configuration and highscore JSON files."""
+
+import json
+from typing import Any, Dict, List
 
 from .m1_colors_RGB import Color
 
-from typing import Any, List, Dict
-
-import json
-
 
 class Helper:
-    """
-        Handles safe reading of JSON configuration and highscore files.
+    """Handles safe reading of JSON configuration and highscore files."""
 
-        Methods:
-            read_config_file: Reads configuration file content as a string.
-            read_highscore_file: Loads highscore records from JSON file safely.
-    """
-
-    # =========== Read json file and return he content (str format) ===========
     def read_config_file(self, file_path: str) -> str:
-        """
-            Reads configuration file and returns its content as a string.
-
-            Args:
-                file_path (str): Path to the configuration file.
-
-            Returns:
-                str: Raw text content of the configuration file.
-
-            Raises:
-                Exception: If file does not exist or access is denied.
-        """
-        # ---------------------------------------------------------------------
+        """Read configuration file and return its content as a string."""
         try:
-            with open(file_path, 'r') as f:
+            with open(file_path, "r", encoding="utf-8") as f:
                 content: str = f.read()
             return content
-        except (OSError, Exception):
+        except OSError:
             raise Exception(
-                            f"{Color().RED}❌Error: '{file_path}' not exist or "
-                            f"access denied{Color().WHITE}"
-                           )
-        # ---------------------------------------------------------------------
+                f"{Color().RED}❌Error: '{file_path}' not exist or "
+                f"access denied{Color().WHITE}"
+            )
 
-    # ==========================================================================
-    def read_highscore_file(self, file_path: str) -> List[Any]:
-        """
-            Loads highscore JSON file and returns data as list of dictionaries.
-
-            Args:
-                file_path (str): Path to the highscore JSON file.
-
-            Returns:
-                List[Dict]: List of highscore dictionaries,
-                                                        or empty list on error.
-        """
-        # ----------------------------------------------------------------------
+    def read_highscore_file(self, file_path: str) -> List[Dict[str, Any]]:
+        """Load highscore JSON file and return list of score dictionaries."""
         try:
-            with open(file_path, 'r') as f:
-                content: List[Dict] = json.load(f)
+            with open(file_path, "r", encoding="utf-8") as f:
+                content: Any = json.load(f)
                 if not isinstance(content, list):
                     return []
-                return content
+                return [item for item in content if isinstance(item, dict)]
         except OSError:
             print(
-                    f"\n{Color().YELLOW}❌Error: '{file_path}' not exist or "
-                    "access denied\n"
-                    f"{Color().GREEN}add default value []{Color().WHITE}"
-                 )
+                f"\n{Color().YELLOW}Note: '{file_path}' not found; "
+                f"starting with empty highscores.{Color().WHITE}"
+            )
             return []
         except json.JSONDecodeError:
             print(
-                    f"\n{Color().YELLOW}❌Error: {file_path}: wrong JSON syntax"
-                    f"\n{Color().GREEN}\nadd default value []{Color().WHITE}"
-                 )
+                f"\n{Color().YELLOW}Warning: {file_path}: invalid JSON syntax"
+                f"{Color().GREEN} -> starting with empty highscores."
+                f"{Color().WHITE}"
+            )
             return []
-        # ----------------------------------------------------------------------

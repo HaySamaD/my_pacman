@@ -1,4 +1,4 @@
-"""Base movement controller for grid-aligned entities."""
+"""Base movement controller with sub-stepped intersection turning."""
 
 from typing import Tuple
 
@@ -7,7 +7,7 @@ from .m1_maze_board import MazeBoard
 
 
 class MovementController:
-    """Manages pixel coordinates, corridor turning, and wall collisions."""
+    """Manages pixel coordinates, safe high-speed turning, and collisions."""
 
     def __init__(
         self,
@@ -20,10 +20,11 @@ class MovementController:
         self.position: Position = position
         self.current_direction: str = direction
         self.next_direction: str = direction
-        self.tile_size: int = tile_size
-        self.speed: int = speed
-        self.pixel_x: float = float(position.x * tile_size)
-        self.pixel_y: float = float(position.y * tile_size)
+        self.tile_size: int = max(4, tile_size)
+        self.speed: int = max(1, speed)
+        self.speed_multiplier: float = 1.0
+        self.pixel_x: float = float(position.x * self.tile_size)
+        self.pixel_y: float = float(position.y * self.tile_size)
         self.anim_frame: int = 0
         self.anim_counter: int = 0
 
@@ -41,16 +42,28 @@ class MovementController:
         self.pixel_x = float(gx * self.tile_size)
         self.pixel_y = float(gy * self.tile_size)
 
-    def is_near_center(self) -> bool:
+    def rescale_tile_size(self, new_tile_size: int, new_speed: int) -> None:
+        """Rescale pixel coordinates proportionally when tile_size changes."""
+        new_ts = max(4, new_tile_size)
+        if new_ts != self.tile_size:
+            ratio = new_ts / float(self.tile_size)
+            self.pixel_x *= ratio
+            self.pixel_y *= ratio
+            self.tile_size = new_ts
+        self.speed = max(1, new_speed)
+        self.position.x, self.position.y = self.get_grid_coords()
+
+    def is_near_center(self, tol: float | None = None) -> bool:
         """Return True when entity is aligned near its current tile center."""
         gx, gy = self.get_grid_coords()
+        limit = float(self.speed) if tol is None else tol
         return (
-            abs(self.pixel_x - gx * self.tile_size) <= self.speed
-            and abs(self.pixel_y - gy * self.tile_size) <= self.speed
+            abs(self.pixel_x - gx * self.tile_size) <= limit
+            and abs(self.pixel_y - gy * self.tile_size) <= limit
         )
 
-    def advance_position(self, board: MazeBoard) -> None:
-        """Move entity along corridors and align on intersections."""
+    def _advance_substep(self, board: MazeBoard, step: float) -> bool:
+        """Move by a small step <= 1.0 px so intersections are never missed."""
         gx, gy = self.get_grid_coords()
         tx: float = float(gx * self.tile_size)
         ty: float = float(gy * self.tile_size)
@@ -59,11 +72,13 @@ class MovementController:
         if (
             self.next_direction != Direction.NONE
             and self.next_direction == opp
+            and board.can_move(gx, gy, self.next_direction)
         ):
             self.current_direction = self.next_direction
         elif (
             self.next_direction != self.current_direction
-            and self.is_near_center()
+            and self.next_direction != Direction.NONE
+            and self.is_near_center(tol=max(1.0, step + 0.25))
             and board.can_move(gx, gy, self.next_direction)
         ):
             self.pixel_x, self.pixel_y = tx, ty
@@ -78,13 +93,29 @@ class MovementController:
             or board.can_move(gx, gy, self.current_direction)
         )
         if self.current_direction != Direction.NONE and can_go:
-            self.pixel_x += dx * self.speed
-            self.pixel_y += dy * self.speed
+            self.pixel_x += dx * step
+            self.pixel_y += dy * step
+            return True
+
+        self.pixel_x, self.pixel_y = tx, ty
+        self.current_direction = Direction.NONE
+        return False
+
+    def advance_position(self, board: MazeBoard) -> None:
+        """Move entity smoothly using sub-steps so high speed stays safe."""
+        remaining = max(0.0, float(self.speed) * self.speed_multiplier)
+        moved = False
+        while remaining > 1e-6:
+            step = min(1.0, remaining)
+            if self._advance_substep(board, step):
+                moved = True
+            else:
+                break
+            remaining -= step
+
+        if moved:
             self.anim_counter += 1
             if self.anim_counter % 6 == 0:
                 self.anim_frame = (self.anim_frame + 1) % 4
-        else:
-            self.pixel_x, self.pixel_y = tx, ty
-            self.current_direction = Direction.NONE
 
         self.position.x, self.position.y = self.get_grid_coords()

@@ -387,29 +387,29 @@ class NameScore(BaseModel):
         name: Any = dic.get("name", None)
         score: Any = dic.get("score", None)
         # ------ verify name (len <= 10 + each char isalnum or isspace) ------
-        if not isinstance(name, str):
+        if not isinstance(name, str) or not name.strip():
             print(
-                    f"\n{Color().YELLOW}One of players data han not 'name'\n"
-                    f"{Color().GREEN}default value is added{Color().WHITE}"
-                    " name -> Player\n"
-                 )
+                f"\n{Color().YELLOW}Invalid or empty player name\n"
+                f"{Color().GREEN}default value is added{Color().WHITE}"
+                " name -> Player\n"
+            )
             dic['name'] = 'Player'
             name = 'Player'
         elif len(name) > 10:
             print(
-                    f"\n{Color().YELLOW}the len of '{name}' is > 10\n"
-                    f"{Color().GREEN}default value is added{Color().WHITE}"
-                    " name -> Player\n"
-                 )
+                f"\n{Color().YELLOW}the len of '{name}' is > 10\n"
+                f"{Color().GREEN}default value is added{Color().WHITE}"
+                " name -> Player\n"
+            )
             dic['name'] = 'Player'
             name = 'Player'
-        elif not all([c.isalnum() or c.isspace() for c in name]):
+        elif not all(c.isalnum() or c == " " for c in name):
             print(
-                    f"\n{Color().YELLOW}One of chars of '{name}' not a alnum"
-                    f" or space\n"
-                    f"{Color().GREEN}default value is added{Color().WHITE}"
-                    " name -> Player\n"
-                 )
+                f"\n{Color().YELLOW}One of chars of '{name}' not alnum"
+                f" or space\n"
+                f"{Color().GREEN}default value is added{Color().WHITE}"
+                " name -> Player\n"
+            )
             dic['name'] = 'Player'
             name = 'Player'
         # --------------------- verefy score is a integer -------------------

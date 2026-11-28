@@ -1,86 +1,54 @@
 """Manages loading, parsing, updating, and persisting player highscores."""
 
-from typing import List, Dict, Any
-
 import json
+import os
+from typing import Any, Dict, List
 
-from ..d1_helpers import Helper
+from ..d1_helpers import Color, Helper
 from ..d2_classes import NameScore
 
 
 class HigherScore:
-    """
-        Handles loading, sorting, updating, and saving top 10 player
-                                                                    highscores.
-
-        Attributes:
-            highscores_path (str): File path to the persistent highscore JSON
-                                                                        file.
-            meta (List[Dict]): Raw highscore metadata loaded from the file.
-            highscores (List[NameScore]): Parsed list of validated NameScore
-                                                                    objects.
-            top_10_scores (List[NameScore]): Sorted list containing top 10
-                                                                player scores.
-    """
+    """Handles loading, sorting, updating, and saving top 10 highscores."""
 
     def __init__(self, highscores_path: str) -> None:
-        """
-            Initializes highscore manager, reads storage file, parses scores,
-                                                        and extracts top 10.
-
-            Args:
-                highscores_path (str): Path to the highscores JSON file.
-        """
-        # --------------------------- init params ----------------------------
+        """Initialize highscore manager, read storage file, and sort top 10."""
         self.highscores_path: str = highscores_path
-        # ------------------- get the highscores metadata --------------------
-        self.meta: List[Dict] = (
-                            Helper().read_highscore_file(highscores_path)
-                                )
-        # -------- get the highscores_obj after parsing the metadata ---------
+        self.meta: List[Dict[str, Any]] = Helper().read_highscore_file(
+            highscores_path
+        )
         self.highscores: List[NameScore] = [
-                                            NameScore.model_validate(i)
-                                            for i in self.meta
-                                           ]
-        # ------------------------ get top 10 scores -------------------------
-        self.top_10_scores = sorted(
-                                    self.highscores,
-                                    key=lambda x: x.score,
-                                    reverse=True
-                                   )[:10]
+            NameScore.model_validate(item) for item in self.meta
+        ]
+        self.top_10_scores: List[NameScore] = self._compute_top_10()
 
-    # =========================================================================
+    def _compute_top_10(self) -> List[NameScore]:
+        """Return top 10 scores sorted descending."""
+        return sorted(
+            self.highscores, key=lambda x: x.score, reverse=True
+        )[:10]
+
     def add_new_score(self, dict_meta: Dict[str, Any]) -> None:
-        """
-            Validates and adds a new player score, updating the sorted top 10
-                                                                        list.
-
-            Args:
-                dict_meta (Dict[str, Any]): Dictionary containing player name
-                                                                    and score.
-        """
-        # ----------------------------------------------------------
+        """Validate and add a new player score, refreshing top 10."""
         name_score: NameScore = NameScore.model_validate(dict_meta)
         self.highscores.append(name_score)
-        # ----------------------------------------------------------
-        self.top_10_scores = sorted(
-                                    self.highscores,
-                                    key=lambda x: x.score,
-                                    reverse=True
-                                   )[:10]
-        # ----------------------------------------------------------
-        return None
+        self.top_10_scores = self._compute_top_10()
+        self.highscores = list(self.top_10_scores)
 
-    # =========================================================================
     def save_top_10_scores(self) -> None:
-        """ Save the top 10 highscores list to the JSON storage file. """
-        # transforme the top_10_scores_obj to list of dict for save it to json
-        top_10_scores_dicts: List[Dict[str, int]] = [
-                                                    i.model_dump()
-                                                    for i in self.top_10_scores
-                                                    ]
-        # ------------ read and overrite the highscore JSON file --------------
-        with open(self.highscores_path, 'w') as f:
-            json.dump(top_10_scores_dicts, f, indent=2)
-        # ---------------------------------------------------------------------
-        return None
+        """Persist top 10 highscores list to the JSON storage file."""
+        self.top_10_scores = self._compute_top_10()
+        top_10_scores_dicts: List[Dict[str, Any]] = [
+            entry.model_dump() for entry in self.top_10_scores
+        ]
+        parent = os.path.dirname(self.highscores_path)
+        try:
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(self.highscores_path, "w", encoding="utf-8") as f:
+                json.dump(top_10_scores_dicts, f, indent=2)
+        except OSError as exc:
+            print(
+                f"{Color().YELLOW}Warning: Could not save highscores to "
+                f"'{self.highscores_path}': {exc}{Color().WHITE}"
+            )

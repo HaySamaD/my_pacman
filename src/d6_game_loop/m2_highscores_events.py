@@ -1,54 +1,38 @@
-"""
-    Handles keyboard event management and navigation for the highscores
-                                                                display screen.
-"""
+"""Handles keyboard and mouse navigation for the highscores screen."""
 
 import pygame
 from pygame.event import Event
 
-from ..d5_display import HighscoresPage
-
 from ..d2_classes import GameState
+from ..d5_display import HighscoresPage
 
 
 class HighScoresEvent:
-    """
-        Manages navigation inputs on the highscores screen.
+    """Manages navigation inputs on the highscores screen."""
 
-        Attributes:
-            game_status (GameState): Active game state instance.
-            h_score_obj (HighscoresPage): Highscores page display instance.
-    """
-    def __init__(self, game_status: GameState, h_score_obj: HighscoresPage):
-        """
-            Initializes highscores event handler.
-
-            Args:
-                game_status (GameState): Game state instance.
-                h_score_obj (HighscoresPage): Highscores page instance.
-        """
-        # ------------- init params -------------
+    def __init__(
+        self, game_status: GameState, h_score_obj: HighscoresPage
+    ) -> None:
+        """Initialize highscores event handler."""
         self.game_status: GameState = game_status
         self.h_score_obj: HighscoresPage = h_score_obj
 
     def run_events(self, event: Event) -> None:
-        """
-            Processes keyboard events to navigate back to the main menu.
-
-            Args:
-                event (Event): Pygame event object.
-        """
-        # ---------------------------------------
-        if event.key == pygame.K_DOWN:
-            self.h_score_obj.pos += 1
-            if self.h_score_obj.pos > 1:
-                self.h_score_obj.pos = 0
-        elif event.key == pygame.K_UP:
-            self.h_score_obj.pos -= 1
-            if self.h_score_obj.pos < 0:
-                self.h_score_obj.pos = 1
-        elif event.key == pygame.K_RETURN:
-            if self.h_score_obj.pos == 1:
+        """Process keyboard and mouse events to return to main menu."""
+        if event.type == pygame.MOUSEMOTION:
+            self.h_score_obj.handle_mouse_motion(event.pos)
+            return
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.h_score_obj.is_back_clicked(event.pos):
                 self.game_status.status = "MENU"
-        # ---------
-        return None
+            return
+        if event.type != pygame.KEYDOWN:
+            return
+
+        if event.key in (
+            pygame.K_RETURN,
+            pygame.K_ESCAPE,
+            pygame.K_BACKSPACE,
+            pygame.K_SPACE,
+        ):
+            self.game_status.status = "MENU"

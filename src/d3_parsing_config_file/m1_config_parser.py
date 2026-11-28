@@ -1,119 +1,76 @@
-"""
-    Handles reading configuration files, stripping comments, parsing JSON,
-                                                                and validation.
-"""
-
-from typing import List, Dict, Any
+"""Handles reading configuration files, stripping comments, and validation."""
 
 import json
+import os
+from typing import Any, Dict, List, Optional
 
-from ..d1_helpers import Color
-from ..d1_helpers import Helper
-from ..d1_helpers import DEFAULT_CONFIG
+from ..d1_helpers import Color, DEFAULT_CONFIG, Helper
 from ..d2_classes import Config
 
 
 class Parser:
-    """
-        Parses and validates game configuration files into structured
-                                                        configuration objects.
+    """Parses and validates game configuration files into Config objects."""
 
-        Attributes:
-            config_txt (str): Raw text read from the configuration file.
-            net_txt (str): Cleaned configuration text with comments removed.
-            conf_dic (Dict[str, Any]): Parsed configuration dictionary.
-            conf_obj (Config): Validated configuration Pydantic object.
-    """
-
-    def __init__(self, config_path: str) -> None:
-        """
-        Initializes parser, reads config file, skips comments, parses dict,
-                                                        and validates object.
-
-        Args:
-            config_path (str): Path to the configuration JSON file.
-        """
-        # ----------------------- init params -----------------------
-        self.config_path: str = config_path
-        # -----------------------------------------------------------
-        self.config_txt: str = Helper().read_config_file(config_path)
-        self.net_txt: str = self.skip_comments()
-        self.conf_dic: Dict[str, Any] = self.str_to_dict()
+    def __init__(self, config_path: Optional[str] = None) -> None:
+        """Initialize parser from file path or DEFAULT_CONFIG when None."""
+        self.config_path: str = config_path or ""
+        if config_path is None:
+            self.config_txt: str = ""
+            self.net_txt: str = ""
+            self.conf_dic: Dict[str, Any] = dict(DEFAULT_CONFIG)
+        else:
+            self.config_txt = Helper().read_config_file(config_path)
+            self.net_txt = self.skip_comments()
+            self.conf_dic = self.str_to_dict()
         self.conf_obj: Config = self.create_config_obj()
 
-    # =========================================================================
     def skip_comments(self) -> str:
-        """
-            Removes lines starting with '#' comments from the raw
-                                                            configuration text.
-
-            Returns:
-                str: Cleaned configuration text without comment lines.
-        """
-        # ---------------------------------------------
+        """Remove lines starting with '#' comments from raw config text."""
         lines: List[str] = self.config_txt.splitlines()
-        # ---------------------------------------------
         res: List[str] = []
         for line in lines:
-            line = line.strip()
-            if not line or line.startswith("#"):
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
                 continue
-            res.append(line)
-        # ---------------------------------------------
-        return "".join(res)
+            res.append(stripped)
+        return "\n".join(res)
 
-    # =========================================================================
     def str_to_dict(self) -> Dict[str, Any]:
-        """
-            Parses cleaned configuration text into a Python dictionary with
-                                                            default fallback.
-
-            Returns:
-                Dict[str, Any]: Configuration dictionary loaded from JSON or
-                                                    default config on error.
-        """
-        # ------------------------------------------------------------------
+        """Parse cleaned configuration text into a dictionary with fallback."""
         try:
-            conf_dic: Dict[str, Any] = json.loads(self.net_txt)
-        except json.decoder.JSONDecodeError:
+            loaded: Any = json.loads(self.net_txt)
+        except json.JSONDecodeError:
             print(
-                f"{Color().RED}\n❌ JSON syntax: the syntax not conforme\n"
+                f"{Color().RED}\n❌ JSON syntax: invalid configuration JSON\n"
                 f"{Color().GREEN}switching to default config data ...\n"
                 f"{Color().WHITE}"
-                 )
-            conf_dic = DEFAULT_CONFIG
-        if (
-                conf_dic.get("highscore_filename", None)
-                == self.config_path.split("/")[-1]
-           ):
+            )
+            return dict(DEFAULT_CONFIG)
+
+        if not isinstance(loaded, dict):
             print(
-                f"{Color().YELLOW}\n❌ highscore_filename: the file proposed"
-                f" is the same of the config file name\n"
-                f"{Color().GREEN}switching to default config data:"
-                f"{Color().WHITE} highscore_filename --> 'higherscores.json'"
-                 )
-            conf_dic['highscore_filename'] = 'higherscores.json'
-        # ------------------------------------------------------------------
+                f"\n{Color().YELLOW}the config is not a dictionary.\n"
+                f"{Color().GREEN}default config is added{Color().WHITE}\n"
+            )
+            return dict(DEFAULT_CONFIG)
+
+        conf_dic: Dict[str, Any] = loaded
+        cfg_name = (
+            os.path.basename(self.config_path) if self.config_path else ""
+        )
+        hs_name = conf_dic.get("highscore_filename", None)
+        if isinstance(hs_name, str) and os.path.basename(hs_name) == cfg_name:
+            print(
+                f"{Color().YELLOW}\n❌ highscore_filename: matches config file"
+                f"\n{Color().GREEN}switching to default:"
+                f"{Color().WHITE} highscore_filename --> 'highscores.json'"
+            )
+            conf_dic["highscore_filename"] = "highscores.json"
+
         return conf_dic
 
-    # =========================================================================
     def create_config_obj(self) -> Config:
-        """
-            Validates configuration dictionary data and instantiates a Config
-                                                            Pydantic object.
-
-            Returns:
-                Config: Validated Config object.
-        """
-        # --- because the .load(): load the objet but not guaranteed
-        #                                  if is it is a dict (maybe a list ---
+        """Validate configuration dictionary and return Config instance."""
         if not isinstance(self.conf_dic, dict):
-            print(
-                    f"\n{Color().YELLOW}the config is not a dictionary. \n"
-                    f"{Color().GREEN}default config is added{Color().WHITE}\n"
-                 )
-            self.conf_dic = DEFAULT_CONFIG
-        # ---------------------------------------------------------------------
-        config_obj: Config = Config.model_validate(self.conf_dic)
-        # ---------------------------------------------------------------------
-        return config_obj
+            self.conf_dic = dict(DEFAULT_CONFIG)
+        return Config.model_validate(self.conf_dic)

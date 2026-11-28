@@ -1,6 +1,6 @@
 """Ghost AI controller implementing classic arcade targeting and states."""
 
-from typing import Dict, List, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from ...d2_classes import Direction, Ghost
 from .m1_maze_board import CARDINAL, MazeBoard
@@ -48,12 +48,16 @@ class GhostController(MovementController):
         self.data: Ghost = ghost_data
         self.spawn_x, self.spawn_y = spawn_corner
         self.bfs: Bfs = bfs
-        self.normal_speed: int = normal_speed
-        self.frightened_speed: int = max(1, normal_speed // 2)
+        self.normal_speed: int = max(1, normal_speed)
+        self.frightened_speed: int = max(1, self.normal_speed // 2)
+        self.eaten_speed: int = max(
+            self.normal_speed + 1, self.normal_speed * 2
+        )
         self.is_eaten: bool = False
         self.is_fleeing: bool = False
         self.frightened_timer: int = 0
         self.respawn_timer: int = 0
+        self._last_decision_tile: Optional[Tuple[int, int]] = None
 
     def set_frightened(self, duration_frames: int = 420) -> None:
         """Activate frightened state and reverse current heading."""
@@ -62,14 +66,16 @@ class GhostController(MovementController):
             self.frightened_timer = duration_frames
             self.speed = self.frightened_speed
             self.next_direction = Direction.OPPOSITES[self.current_direction]
+            self._last_decision_tile = None
 
     def make_eaten(self) -> None:
-        """Mark ghost as eaten so eyes return to spawn point."""
+        """Mark ghost as eaten so eyes return swiftly to spawn point."""
         self.is_eaten = True
         self.is_fleeing = False
         self.data.is_edible = False
         self.frightened_timer = 0
-        self.speed = self.normal_speed
+        self.speed = self.eaten_speed
+        self._last_decision_tile = None
 
     def reset_to_spawn(self) -> None:
         """Return ghost immediately to its starting corner."""
@@ -82,6 +88,7 @@ class GhostController(MovementController):
         self.frightened_timer = 0
         self.respawn_timer = 0
         self.speed = self.normal_speed
+        self._last_decision_tile = None
 
     def get_target_tile(
         self,
@@ -177,7 +184,7 @@ class GhostController(MovementController):
         blinky_pos: Tuple[int, int],
         occupied: Set[Tuple[int, int]],
     ) -> None:
-        """Update timers, compute AI decision at center, and move."""
+        """Update timers, decide once per intersection, and move."""
         if self.data.is_edible:
             self.frightened_timer -= 1
             if self.frightened_timer <= 0:
@@ -191,19 +198,28 @@ class GhostController(MovementController):
             return
 
         gx, gy = self.get_grid_coords()
+        if (gx, gy) != self._last_decision_tile:
+            self._last_decision_tile = None
+
         if self.is_near_center():
             if self.is_eaten and (gx, gy) == (self.spawn_x, self.spawn_y):
                 self.set_grid_pos(self.spawn_x, self.spawn_y)
                 self.current_direction = Direction.NONE
                 self.next_direction = Direction.NONE
-                self.respawn_timer = 360
+                self.respawn_timer = 180
+                self._last_decision_tile = None
                 return
-            target: Tuple[int, int] = self.get_target_tile(
-                player_x, player_y, player_dir, blinky_pos
-            )
-            self.choose_next_direction(
-                board, gx, gy, player_x, player_y, target, occupied
-            )
+            if (
+                self._last_decision_tile != (gx, gy)
+                or self.current_direction == Direction.NONE
+            ):
+                target: Tuple[int, int] = self.get_target_tile(
+                    player_x, player_y, player_dir, blinky_pos
+                )
+                self.choose_next_direction(
+                    board, gx, gy, player_x, player_y, target, occupied
+                )
+                self._last_decision_tile = (gx, gy)
 
         self.advance_position(board)
         self.data.direction = self.current_direction

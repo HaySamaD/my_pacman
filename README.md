@@ -103,3 +103,9 @@ PyInstaller builds native binaries for the host OS it runs on:
   Output: `dist/pac-man` (or staged in `release/` via `make build`).
 
 - **Automated Windows CI Builds:** Every push to `main` automatically builds `Pac-Man-Windows` (`pac-man.exe` + `config.json`) via [`.github/workflows/build-windows.yml`](.github/workflows/build-windows.yml).
+
+---
+
+## Code Evolution & Engineering Guide
+
+Interested in how the codebase evolved from its initial hand-written architecture into the optimized, cross-platform version—including every bug fixed, performance optimization explained, and reusable engineering lessons? Read the full study guide in [`docs/CODE_EVOLUTION_AND_LESSONS.md`](docs/CODE_EVOLUTION_AND_LESSONS.md).

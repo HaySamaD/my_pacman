@@ -84,3 +84,11 @@ def resolve_highscore_path(
             return str(cfg_dir / target)
 
     return str(get_app_dir() / target)
+
+
+def resolve_settings_path(filename: str = "settings.json") -> str:
+    """Resolve persistent user settings JSON path beside app/script."""
+    target = Path(filename)
+    if target.is_absolute():
+        return str(target)
+    return str(get_app_dir() / target)

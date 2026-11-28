@@ -53,9 +53,9 @@ class MainPage:
     def _build_rects(self) -> None:
         """Precompute responsive button rectangles for menu items."""
         btn_w = max(280, min(520, int(self.width * 0.34)))
-        btn_h = max(46, min(72, int(self.height * 0.072)))
-        gap = max(12, int(self.height * 0.022))
-        start_y = int(self.height * 0.34)
+        btn_h = max(40, min(64, int(self.height * 0.066)))
+        gap = max(10, int(self.height * 0.017))
+        start_y = int(self.height * 0.33)
         bx = (self.width - btn_w) // 2
         self.option_rects = [
             pygame.Rect(bx, start_y + idx * (btn_h + gap), btn_w, btn_h)

@@ -14,9 +14,14 @@ class PlayEvent:
         self.game_state: GameState = game_state
         self.nbr_levels: int = nbr_levels
 
-    def run_event(self, event: Event) -> bool:
+    def run_event(
+        self, event: Event, pause_key: int = pygame.K_ESCAPE
+    ) -> bool:
         """Check pause trigger; return True if transition occurred."""
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+        if event.type == pygame.KEYDOWN and event.key in (
+            pause_key,
+            pygame.K_ESCAPE,
+        ):
             self.game_state.status = "PAUSE"
             return True
         return False

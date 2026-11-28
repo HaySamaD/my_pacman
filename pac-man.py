@@ -8,11 +8,12 @@ import pygame
 
 from src.d1_helpers import (
     Color,
+    SoundEngine,
     resolve_config_path,
     resolve_highscore_path,
 )
 from src.d2_classes import GameState
-from src.d3_parsing_config_file import Parser
+from src.d3_parsing_config_file import Parser, SettingsManager
 from src.d4_parsing_highscores import HigherScore
 from src.d6_game_loop import GameLoop
 
@@ -79,12 +80,18 @@ def main() -> None:
     nbr_levels: int = len(config.levels_data)
     resolution = pick_window_resolution()
 
+    settings = SettingsManager()
+    sound = SoundEngine(
+        enabled=settings.sfx_enabled, volume=settings.sfx_volume
+    )
     game = GameLoop(
         config,
         highscores_obj,
         game_state_obj,
         nbr_levels,
         resolution,
+        settings=settings,
+        sound=sound,
     )
     game.game_loop()
 

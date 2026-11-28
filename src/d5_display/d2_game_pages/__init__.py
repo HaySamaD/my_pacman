@@ -5,6 +5,8 @@ from .m4_hud import HUD
 from .m5_pause_page import PausePage
 from .m6_loss_page import LossPage
 from .m7_win_page import WinPage
+from .m8_difficulty_page import DifficultySelectPage
+from .m9_settings_page import SettingsPage
 
 # ------------------------------
 __all__ = [
@@ -14,5 +16,7 @@ __all__ = [
             "HUD",
             "PausePage",
             "LossPage",
-            "WinPage"
+            "WinPage",
+            "DifficultySelectPage",
+            "SettingsPage",
           ]

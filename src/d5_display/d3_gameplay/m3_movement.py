@@ -1,4 +1,4 @@
-"""Base movement controller with sub-stepped intersection turning."""
+"""Base movement controller with cornering forgiveness and warp tunnels."""
 
 from typing import Tuple
 
@@ -7,7 +7,7 @@ from .m1_maze_board import MazeBoard
 
 
 class MovementController:
-    """Manages pixel coordinates, safe high-speed turning, and collisions."""
+    """Manages pixel coordinates, cornering, warp wrapping, and movement."""
 
     def __init__(
         self,
@@ -23,6 +23,8 @@ class MovementController:
         self.tile_size: int = max(4, tile_size)
         self.speed: int = max(1, speed)
         self.speed_multiplier: float = 1.0
+        self.corner_tolerance_ratio: float = 0.0
+        self.just_warped: bool = False
         self.pixel_x: float = float(position.x * self.tile_size)
         self.pixel_y: float = float(position.y * self.tile_size)
         self.anim_frame: int = 0
@@ -63,11 +65,19 @@ class MovementController:
         )
 
     def _advance_substep(self, board: MazeBoard, step: float) -> bool:
-        """Move by a small step <= 1.0 px so intersections are never missed."""
+        """Move by a small step <= 1.0 px with cornering & warp support."""
         gx, gy = self.get_grid_coords()
+        gx = max(0, min(board.width - 1, gx))
+        gy = max(0, min(board.height - 1, gy))
         tx: float = float(gx * self.tile_size)
         ty: float = float(gy * self.tile_size)
         opp: str = Direction.OPPOSITES[self.current_direction]
+
+        turn_tol = max(1.0, step + 0.25)
+        if self.corner_tolerance_ratio > 0.0:
+            turn_tol = max(
+                turn_tol, self.tile_size * self.corner_tolerance_ratio
+            )
 
         if (
             self.next_direction != Direction.NONE
@@ -78,7 +88,7 @@ class MovementController:
         elif (
             self.next_direction != self.current_direction
             and self.next_direction != Direction.NONE
-            and self.is_near_center(tol=max(1.0, step + 0.25))
+            and self.is_near_center(tol=turn_tol)
             and board.can_move(gx, gy, self.next_direction)
         ):
             self.pixel_x, self.pixel_y = tx, ty
@@ -95,6 +105,17 @@ class MovementController:
         if self.current_direction != Direction.NONE and can_go:
             self.pixel_x += dx * step
             self.pixel_y += dy * step
+            if (
+                board.warp_active
+                and board.warp_row is not None
+                and gy == board.warp_row
+            ):
+                if self.pixel_x < -0.5 * self.tile_size:
+                    self.pixel_x += board.width * self.tile_size
+                    self.just_warped = True
+                elif self.pixel_x > (board.width - 0.5) * self.tile_size:
+                    self.pixel_x -= board.width * self.tile_size
+                    self.just_warped = True
             return True
 
         self.pixel_x, self.pixel_y = tx, ty
@@ -118,4 +139,6 @@ class MovementController:
             if self.anim_counter % 6 == 0:
                 self.anim_frame = (self.anim_frame + 1) % 4
 
-        self.position.x, self.position.y = self.get_grid_coords()
+        gx, gy = self.get_grid_coords()
+        self.position.x = max(0, min(board.width - 1, gx))
+        self.position.y = max(0, min(board.height - 1, gy))

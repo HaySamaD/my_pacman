@@ -1,4 +1,4 @@
-"""Renders the victory congratulation screen with score summary and entry."""
+"""Renders the victory screen with score saving and Endless Mode option."""
 
 from typing import Tuple
 
@@ -12,7 +12,7 @@ from .. import Printer
 
 
 class WinPage:
-    """Handles rendering victory title, score, and name entry card."""
+    """Handles victory card, name entry, and Endless Mode launch button."""
 
     def __init__(
         self,
@@ -23,7 +23,7 @@ class WinPage:
         p: Printer,
         resolution: Tuple[int, int],
     ) -> None:
-        """Initialize win page layout."""
+        """Initialize win page layout and Endless button geometry."""
         self.screen: Surface = screen
         self.title_font: font.Font = title_font
         self.content_font: font.Font = content_font
@@ -32,6 +32,23 @@ class WinPage:
         self.width, self.height = resolution
         self._hint_font: font.Font = pygame.font.Font(
             None, max(20, int(self.height * 0.025))
+        )
+        self.endless_rect: pygame.Rect = pygame.Rect(0, 0, 0, 0)
+        self._endless_hovered: bool = False
+        self._build_layout()
+
+    def _build_layout(self) -> None:
+        """Precompute Endless Mode button rectangle."""
+        card_w = max(420, min(680, int(self.width * 0.48)))
+        card_h = max(340, min(460, int(self.height * 0.52)))
+        card_y = int(self.height * 0.23)
+        btn_w = min(card_w - 80, 380)
+        btn_h = max(42, int(card_h * 0.13))
+        self.endless_rect = pygame.Rect(
+            (self.width - btn_w) // 2,
+            card_y + card_h - btn_h - 46,
+            btn_w,
+            btn_h,
         )
 
     def on_resize(
@@ -49,17 +66,26 @@ class WinPage:
         self._hint_font = pygame.font.Font(
             None, max(20, int(self.height * 0.025))
         )
+        self._build_layout()
+
+    def handle_mouse_motion(self, pos: Tuple[int, int]) -> None:
+        """Update hover highlight on Endless Mode button."""
+        self._endless_hovered = self.endless_rect.collidepoint(pos)
+
+    def is_endless_clicked(self, pos: Tuple[int, int]) -> bool:
+        """Return True if Endless Mode button was clicked."""
+        return self.endless_rect.collidepoint(pos)
 
     def print_win_page(self, player_name: str = "") -> None:
-        """Render non-overlapping Victory card and name input box."""
+        """Render Victory card, name input box, and Endless Mode button."""
         self.screen.fill(Rgb.BLACK)
-        self.p.print_title("YOU WIN!", Rgb.GREEN, None, y_ratio=0.08)
+        self.p.print_title("YOU WIN!", Rgb.GREEN, None, y_ratio=0.06)
 
         card_w = max(420, min(680, int(self.width * 0.48)))
-        card_h = max(300, min(420, int(self.height * 0.46)))
+        card_h = max(340, min(460, int(self.height * 0.52)))
         card_rect = pygame.Rect(
             (self.width - card_w) // 2,
-            int(self.height * 0.26),
+            int(self.height * 0.23),
             card_w,
             card_h,
         )
@@ -71,25 +97,25 @@ class WinPage:
         )
 
         self.p.print_text(
-            f"Final Score: {self.game_state.score:,}",
-            (-99, card_rect.y + int(card_h * 0.09)),
+            f"Level 10 Cleared! Score: {self.game_state.score:,}",
+            (-99, card_rect.y + int(card_h * 0.07)),
             Rgb.GOLD,
             None,
             center_text=True,
         )
         self.p.print_text(
-            "Enter your name below to save your score:",
-            (-99, card_rect.y + int(card_h * 0.24)),
+            "Enter name to save score, or enter Endless Mode:",
+            (-99, card_rect.y + int(card_h * 0.19)),
             Rgb.WHITE,
             None,
             center_text=True,
         )
 
         box_w = min(card_w - 80, 420)
-        box_h = max(46, int(card_h * 0.14))
+        box_h = max(44, int(card_h * 0.13))
         box_rect = pygame.Rect(
             card_rect.centerx - box_w // 2,
-            card_rect.y + int(card_h * 0.41),
+            card_rect.y + int(card_h * 0.32),
             box_w,
             box_h,
         )
@@ -111,7 +137,7 @@ class WinPage:
 
         count_surf = self.p.render_cached(
             self._hint_font,
-            f"{len(player_name)}/10 chars (letters, digits, spaces)",
+            f"{len(player_name)}/10 chars (ENTER to Save & Exit)",
             Rgb.MUTED,
             None,
         )
@@ -119,13 +145,40 @@ class WinPage:
             count_surf,
             (
                 card_rect.centerx - count_surf.get_width() // 2,
-                box_rect.bottom + 12,
+                box_rect.bottom + 8,
+            ),
+        )
+
+        pygame.draw.rect(
+            self.screen,
+            Rgb.PANEL_ALT if self._endless_hovered else Rgb.HUD_BG,
+            self.endless_rect,
+            border_radius=10,
+        )
+        pygame.draw.rect(
+            self.screen,
+            Rgb.CYAN,
+            self.endless_rect,
+            width=3 if self._endless_hovered else 2,
+            border_radius=10,
+        )
+        esurf = self.p.render_cached(
+            self.content_font,
+            "Enter Endless Mode [TAB]",
+            Rgb.CYAN,
+            None,
+        )
+        self.screen.blit(
+            esurf,
+            (
+                self.endless_rect.centerx - esurf.get_width() // 2,
+                self.endless_rect.centery - esurf.get_height() // 2,
             ),
         )
 
         hint_surf = self.p.render_cached(
             self._hint_font,
-            "ENTER to Save   •   ESC to Skip to Menu",
+            "ENTER Save  •  TAB Endless Mode  •  ESC Menu",
             Rgb.MUTED,
             None,
         )
@@ -133,6 +186,6 @@ class WinPage:
             hint_surf,
             (
                 card_rect.centerx - hint_surf.get_width() // 2,
-                card_rect.bottom - 36,
+                card_rect.bottom - 30,
             ),
         )

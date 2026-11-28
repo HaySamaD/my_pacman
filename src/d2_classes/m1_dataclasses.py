@@ -46,6 +46,11 @@ class TileType:
     WALL: int = 1
     PACGUM: int = 2
     SUPER_PACGUM: int = 3
+    KEY: int = 4
+    ESCAPE_DOOR: int = 5
+    POWER_SHIELD: int = 6
+    POWER_FREEZE: int = 7
+    POWER_MAGNET: int = 8
 
 
 # ==========================================================================
@@ -69,6 +74,9 @@ class GameState:
                     level: int = 1,
                     time_left: int = 90,
                     status: str = "MENU",
+                    difficulty_key: str = "respectable",
+                    endless_mode: bool = False,
+                    score_multiplier: float = 1.0,
                 ) -> None:
         """Initialize game state metrics."""
         self.score: int = score
@@ -76,6 +84,9 @@ class GameState:
         self.level: int = level
         self.time_left: int = time_left
         self.status: str = status
+        self.difficulty_key: str = difficulty_key
+        self.endless_mode: bool = endless_mode
+        self.score_multiplier: float = score_multiplier
 
 
 # ==========================================================================

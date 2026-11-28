@@ -47,7 +47,7 @@ class PausePage:
         )
 
         card_w = max(340, min(520, int(self.width * 0.34)))
-        card_h = max(250, min(360, int(self.height * 0.34)))
+        card_h = max(290, min(420, int(self.height * 0.42)))
         self.card_rect = pygame.Rect(
             (self.width - card_w) // 2,
             (self.height - card_h) // 2,
@@ -55,11 +55,11 @@ class PausePage:
             card_h,
         )
         btn_w = card_w - 64
-        btn_h = max(44, int(card_h * 0.18))
+        btn_h = max(40, int(card_h * 0.145))
         btn_x = self.card_rect.x + 32
-        btn_y0 = self.card_rect.y + int(card_h * 0.40)
+        btn_y0 = self.card_rect.y + int(card_h * 0.31)
         self.option_rects = [
-            pygame.Rect(btn_x, btn_y0 + idx * (btn_h + 14), btn_w, btn_h)
+            pygame.Rect(btn_x, btn_y0 + idx * (btn_h + 12), btn_w, btn_h)
             for idx in range(len(PAUSE))
         ]
 

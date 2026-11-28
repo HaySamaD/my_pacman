@@ -11,6 +11,8 @@ from .d2_game_pages import HUD
 from .d2_game_pages import PausePage
 from .d2_game_pages import LossPage
 from .d2_game_pages import WinPage
+from .d2_game_pages import DifficultySelectPage
+from .d2_game_pages import SettingsPage
 from .d3_gameplay import Gameplay
 
 # ------------------------------
@@ -23,5 +25,7 @@ __all__ = [
             "PausePage",
             "LossPage",
             "WinPage",
+            "DifficultySelectPage",
+            "SettingsPage",
             "Gameplay"
           ]

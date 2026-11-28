@@ -11,7 +11,10 @@ A classic **Pac-Man** arcade game built in Python with **Pygame** and **Pydantic
 - **Persistent Top 10 Highscores:** Validates and saves player names and scores to `highscores.json` automatically beside the executable or loaded config file.
 - **Adaptive Windowing & `F11` Fullscreen:** Automatically sizes the initial resizable window to fit your monitor (`800x600` up to `1920x1080`) and supports toggling `F11` fullscreen from any screen without resetting active gameplay.
 - **Low-Spec ("Potato PC") Optimized (60 FPS):** Pre-baked maze surfaces with O(1) dot erasure, cached sprite scaling, cached font surfaces, and per-board BFS distance-map caching.
-- **Polished Arcade UI & Floating Cheat Panel:** Keyboard + mouse support across menus, pause modal, native vector/card Instructions page, live HUD status badges, floating score popups, and a translucent Cheat Mode overlay.
+- **6-Tier Dynamic Difficulty & 10-Level Progression + Endless Mode:** Choose from `Goo Goo Ga Ga`, `Training Wheels`, `Respectable`, `Sweaty`, `Nightmare`, and `Ultra-Nightmare`, scaling speeds, lives, timers, Level 10 shrinking Zone Collapse, and Endless Mode (`1.5x+` score multiplier).
+- **Batch-of-4 Super-Pacgums & Bonus Power-Ups:** On enabled tiers, `4` Super-Pacgums spawn simultaneously; eating any `1` clears the remaining `3` and starts the respawn cooldown. Periodic rare orbs (`SHIELD`, `FREEZE`, `MAGNET`) grant armor, freeze ghosts for `4s`, or magnet-pull nearby pacgums for `6s`.
+- **Settings Screen (`settings.json`) & Procedural Retro SFX:** Customize keybindings, Display Mode (`Windowed` / `Fullscreen`), Resolution presets, FPS Limit (`30` / `60` / `120` / `Unlimited`), Graphics Quality (`High FX` / `Low-Spec`), and synthesized retro arcade SFX (`ON/OFF` + Volume) from the Main Menu or Pause Menu.
+- **Polished Arcade UI & Floating Cheat Panel:** Keyboard + mouse support across menus, pause modal, native vector/card Instructions page, live HUD status badges, floating score popups, and a hideable (`H`) Cheat Mode overlay with Ghost AI Target & Path Visualizer (`G`).
 
 ---
 
@@ -19,11 +22,13 @@ A classic **Pac-Man** arcade game built in Python with **Pygame** and **Pydantic
 
 | Input | Action |
 | :--- | :--- |
-| **`Arrow Keys`** or **`W A S D`** | Move Pac-Man (supports buffered corner turns) |
+| **`Arrow Keys`** or **`W A S D`** | Move Pac-Man (with cornering forgiveness) |
+| **`SPACE`** or **`SHIFT`** | Dash burst (`1.85x` speed for `0.50s`) |
 | **`F11`** | Toggle Fullscreen / Windowed mode on any screen |
 | **`ESC`** | Pause / Resume gameplay or return to previous menu |
 | **`Mouse` / `Enter` / `Space`** | Navigate and select menu buttons & cheat controls |
-| **`C`** | Toggle the floating **Cheat Mode** panel (`ON` / `OFF`) |
+| **`C`** | Toggle **Cheat Mode** (`ON` / `OFF`) |
+| **`H`** | Hide / Show the floating Cheat Mode panel while keeping cheats active |
 
 ### Cheat Mode Overlay Controls (when Cheat Mode is `ON`)
 
@@ -33,7 +38,9 @@ A classic **Pac-Man** arcade game built in Python with **Pygame** and **Pydantic
 | **`N`** / *Skip Level* | Advance immediately to the next level |
 | **`P`** or **`+`** / *Score Boost* | Add `+500` bonus points |
 | **`T`** / *Refill Timer* | Reset level countdown timer to `level_max_time` |
-| **`S`** / *Speed Boost* | Cycle player speed (`1.0x` -> `1.5x` -> `2.0x`) with safe sub-stepped turning |
+| **`V`** / *Speed Boost* | Cycle player speed (`1.0x` -> `1.5x` -> `2.0x`) with safe sub-stepped turning |
+| **`G`** / *AI Paths* | Toggle Ghost AI target reticles & planned BFS path visualizer |
+| **`H`** / *Hide Panel* | Hide/Show floating window (click `CHEAT ON [H:Show]` in HUD to reopen) |
 | **`C`** / *Close Panel* | Disable Cheat Mode and reset Invincibility & Speed back to `1.0x` |
 
 ---

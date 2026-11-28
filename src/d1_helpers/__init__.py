@@ -2,6 +2,7 @@ from .m1_colors_RGB import Color, Rgb
 from .m2_helpers_read import Helper
 from .m3_static_data import (
     DEFAULT_CONFIG,
+    INSTRUCTION_PAGES,
     INSTRUCTION_SECTIONS,
     INSTRUCTIONS,
     MENU,
@@ -15,7 +16,9 @@ from .m4_paths import (
     resolve_asset_path,
     resolve_config_path,
     resolve_highscore_path,
+    resolve_settings_path,
 )
+from .m5_sound import SoundEngine
 
 __all__ = [
     "Color",
@@ -26,6 +29,7 @@ __all__ = [
     "PAUSE",
     "INSTRUCTIONS",
     "INSTRUCTION_SECTIONS",
+    "INSTRUCTION_PAGES",
     "is_frozen",
     "get_project_root",
     "get_bundle_dir",
@@ -33,4 +37,6 @@ __all__ = [
     "resolve_asset_path",
     "resolve_config_path",
     "resolve_highscore_path",
+    "resolve_settings_path",
+    "SoundEngine",
 ]

@@ -9,6 +9,18 @@ from .m1_dataclasses import (
                                 TileType
                             )
 from .m2_pydantic_classes import Config, NameScore
+from .m3_progression import (
+    DIFFICULTY_PROFILES,
+    DifficultyProfile,
+    LevelSpec,
+    MissionType,
+    WinMode,
+    generate_endless_level_spec,
+    generate_level_progression,
+    get_difficulty_profile,
+    pick_random_win_mode,
+    pick_side_mission,
+)
 
 # -----------------------
 __all__ = [
@@ -19,5 +31,15 @@ __all__ = [
             "Position",
             "Config",
             "NameScore",
-            "TileType"
+            "TileType",
+            "DIFFICULTY_PROFILES",
+            "DifficultyProfile",
+            "LevelSpec",
+            "MissionType",
+            "WinMode",
+            "generate_endless_level_spec",
+            "generate_level_progression",
+            "get_difficulty_profile",
+            "pick_random_win_mode",
+            "pick_side_mission",
           ]
